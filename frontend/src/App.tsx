@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { getHealthStatus, type HealthStatus } from './lib/api'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
   Home01Icon,
@@ -66,7 +67,15 @@ const intelligence = [
 
 function App() {
   const [activePage, setActivePage] = useState('Dashboard')
+  const [health, setHealth] = useState<HealthStatus | null>(null)
+  const [healthError, setHealthError] = useState(false)
 
+  useEffect(() => {
+    getHealthStatus()
+      .then(setHealth)
+      .catch(() => setHealthError(true))
+  }, [])
+                                                             
   return (
     <div className="min-h-screen bg-[#0D0916] text-[#F8F5FF] md:flex">
 
@@ -161,6 +170,55 @@ function App() {
             </div>
           </div>
         </header>
+
+        {/* Backend health status */}
+        <section className="mb-8 rounded-2xl border border-[#392747] bg-[#1C1425] p-5">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h3 className="font-bold text-white">System Status</h3>
+              <p className="mt-1 text-xs text-[#9886A9]">
+                Live connection to your MeetMind AI backend
+              </p>
+            </div>
+
+            <span className={`rounded-full px-3 py-1 text-xs font-semibold ${
+              healthError
+                ? 'bg-red-500/15 text-red-300'
+                : health?.status === 'ok'
+                  ? 'bg-green-500/15 text-green-300'
+                  : health?.status === 'degraded'
+                    ? 'bg-yellow-500/15 text-yellow-300'
+                    : 'bg-[#352344] text-[#D1ACFF]'
+            }`}>
+              {healthError
+                ? 'Connection unavailable'
+                : health?.status === 'ok'
+                  ? 'All systems operational'
+                  : health?.status === 'degraded'
+                    ? 'Service degraded'
+                    : 'Checking connection...'}
+            </span>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[
+              { label: 'API', value: healthError ? 'Unavailable' : health?.status ?? 'Checking' },
+              { label: 'PostgreSQL', value: healthError ? 'Unavailable' : health?.database ?? 'Checking' },
+              { label: 'Redis', value: healthError ? 'Unavailable' : health?.redis ?? 'Checking' },
+            ].map((service) => (
+              <div
+                key={service.label}
+                className="rounded-xl border border-[#392747] bg-[#1C1425] p-3"
+              >
+                <p className="text-xs text-[#9886A9]">{service.label}</p>
+                <p className="mt-2 text-sm font-semibold text-white">
+                  {service.value}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
 
         {/* Welcome banner */}
         <section className="hero-banner relative mb-8 overflow-hidden rounded-3xl border border-[#A66BE8]/30 p-7 shadow-2xl shadow-purple-950/30 md:p-9">
