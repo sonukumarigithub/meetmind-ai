@@ -1,0 +1,16 @@
+# Secrets
+.env
+
+# Local data (media uploads, DB volumes, etc.)
+/data/
+
+# Python
+__pycache__/
+.venv/
+
+# Node
+node_modules/
+dist/
+
+# OS
+.DS_Store
